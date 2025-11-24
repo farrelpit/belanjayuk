@@ -1,0 +1,568 @@
+﻿@model BelanjaYuk.Frontend.Models.RegisterViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Buat Akun Baru";
+}
+
+<style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background: #f5f7fb;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px 0;
+    }
+
+    .register-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 32px 40px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        width: 100%;
+        max-width: 480px;
+    }
+
+    .register-header {
+        text-align: center;
+        margin-bottom: 24px;
+    }
+
+        .register-header img {
+            width: 48px;
+            height: 48px;
+        }
+
+        .register-header h2 {
+            margin: 12px 0 6px;
+            font-size: 22px;
+        }
+
+        .register-header p {
+            color: #6b7280;
+            font-size: 14px;
+            margin: 0;
+        }
+
+    form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .form-group {
+        position: relative;
+    }
+
+    label {
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 4px;
+        color: #374151;
+        display: block;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s;
+        box-sizing: border-box;
+    }
+
+        input:focus, select:focus {
+            border-color: #2563eb;
+        }
+
+        input.valid {
+            border-color: #10b981;
+        }
+
+        input.invalid {
+            border-color: #ef4444;
+        }
+
+    .row-2 {
+        display: flex;
+        gap: 8px;
+    }
+
+        .row-2 > div {
+            flex: 1;
+        }
+
+    .text-error {
+        color: #ef4444;
+        font-size: 12px;
+        margin-top: 4px;
+        display: block;
+        min-height: 16px;
+    }
+
+    .text-hint {
+        color: #6b7280;
+        font-size: 12px;
+        margin-top: 2px;
+        display: block;
+    }
+
+    .validation-icon {
+        position: absolute;
+        right: 12px;
+        top: 36px;
+        font-size: 16px;
+    }
+
+    .checkbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+    }
+
+        .checkbox input {
+            width: auto;
+        }
+
+    button {
+        background: #2563eb;
+        color: #fff;
+        border: none;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: background 0.2s;
+        font-weight: 600;
+    }
+
+        button:hover:not(:disabled) {
+            background: #1e40af;
+        }
+
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+    .footer {
+        text-align: center;
+        font-size: 14px;
+        margin-top: 16px;
+    }
+
+        .footer a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+    details {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 12px;
+        margin-top: 8px;
+    }
+
+    summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: #2563eb;
+        user-select: none;
+    }
+
+    details[open] summary {
+        margin-bottom: 12px;
+    }
+
+    .popup {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        border-radius: 10px;
+        padding: 24px 32px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+        text-align: center;
+        z-index: 1000;
+        display: none;
+        max-width: 400px;
+    }
+
+        .popup h4 {
+            margin: 0 0 10px;
+        }
+
+        .popup button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+    .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.3);
+        z-index: 999;
+        display: none;
+    }
+
+    .password-strength {
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    .strength-weak {
+        color: #ef4444;
+    }
+
+    .strength-medium {
+        color: #f59e0b;
+    }
+
+    .strength-strong {
+        color: #10b981;
+    }
+</style>
+
+<div class="register-card">
+    <div class="register-header">
+        <img src="~/images/logo.png" alt="BelanjaYuk" onerror="this.style.display='none'" />
+        <h2>Buat akun baru</h2>
+        <p>Isi data diri kamu untuk mulai belanja di BelanjaYuk</p>
+    </div>
+
+    <form asp-action="Register" method="post" id="registerForm" novalidate>
+        
+        <div class="row-2">
+            <div class="form-group">
+                <label>Nama Depan</label>
+                <input asp-for="FirstName" id="firstName" placeholder="Contoh: Budi" />
+                <span class="text-error" id="firstNameError"></span>
+            </div>
+            <div class="form-group">
+                <label>Nama Belakang</label>
+                <input asp-for="LastName" id="lastName" placeholder="Contoh: Santoso" />
+                <span class="text-error" id="lastNameError"></span>
+            </div>
+        </div>
+
+        
+        <div class="form-group">
+            <label>Username</label>
+            <input asp-for="UserName" id="userName" placeholder="contoh: budi_santoso" />
+            <span class="text-hint">Huruf kecil, angka, underscore (5-30 karakter)</span>
+            <span class="text-error" id="userNameError"></span>
+        </div>
+
+        
+        <div class="form-group">
+            <label>Email</label>
+            <input asp-for="Email" id="email" type="email" placeholder="budi@example.com" />
+            <span class="text-error" id="emailError"></span>
+        </div>
+
+        
+        <div class="form-group">
+            <label>No. HP</label>
+            <input asp-for="PhoneNumber" id="phoneNumber" placeholder="08123456789 atau +628123456789" />
+            <span class="text-hint">Format: 08xxx atau +628xxx (9-13 digit)</span>
+            <span class="text-error" id="phoneNumberError"></span>
+        </div>
+
+        
+        <div class="row-2">
+            <div class="form-group">
+                <label>Kata Sandi</label>
+                <input asp-for="Password" id="password" type="password" placeholder="Min. 8 karakter" />
+                <span class="password-strength" id="passwordStrength"></span>
+                <span class="text-error" id="passwordError"></span>
+            </div>
+            <div class="form-group">
+                <label>Konfirmasi Sandi</label>
+                <input asp-for="ConfirmPassword" id="confirmPassword" type="password" placeholder="Ulangi sandi" />
+                <span class="text-error" id="confirmPasswordError"></span>
+            </div>
+        </div>
+
+        
+        <div class="form-group">
+            <label>Tanggal Lahir</label>
+            <input asp-for="BirthDate" id="birthDate" type="date" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
+            <span class="text-error" id="birthDateError"></span>
+        </div>
+
+        
+        <div class="form-group">
+            <label>Jenis Kelamin</label>
+            <select asp-for="Gender" id="gender">
+                <option value="">-- Pilih Jenis Kelamin --</option>
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+            </select>
+            <span class="text-error" id="genderError"></span>
+        </div>
+
+        
+        <details>
+            <summary>Tambahkan alamat utama (opsional)</summary>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="form-group">
+                    <label>Alamat Lengkap</label>
+                    <input asp-for="Address.HomeAddressDesc" placeholder="Jl. Contoh No. 123" />
+                    <span class="text-hint">Minimal 10 karakter</span>
+                </div>
+                <div class="form-group">
+                    <label>Kode Pos</label>
+                    <input asp-for="Address.KodePos" placeholder="12345" maxlength="5" />
+                    <span class="text-hint">5 digit angka</span>
+                </div>
+                <div class="form-group">
+                    <label>Provinsi</label>
+                    <input asp-for="Address.Provinsi" placeholder="DKI Jakarta" />
+                </div>
+                <div class="form-group">
+                    <label>Kota/Kabupaten</label>
+                    <input asp-for="Address.KotaKabupaten" placeholder="Jakarta Selatan" />
+                </div>
+                <div class="form-group">
+                    <label>Kecamatan</label>
+                    <input asp-for="Address.Kecamatan" placeholder="Kebayoran Baru" />
+                </div>
+            </div>
+        </details>
+
+        
+        <div class="checkbox">
+            <input type="checkbox" id="terms" required />
+            <label for="terms">Saya setuju dengan <a href="#" target="_blank">Syarat & Kebijakan Privasi</a></label>
+        </div>
+
+        <button type="submit" id="submitBtn">Buat Akun</button>
+
+        <div class="footer">
+            Sudah punya akun? <a asp-action="Login" asp-controller="Account">Masuk</a>
+        </div>
+    </form>
+</div>
+
+
+<div class="overlay" id="overlay"></div>
+<div class="popup" id="popupMessage">
+    <h4 id="popupTitle"></h4>
+    <p id="popupText"></p>
+    <button onclick="closePopup()">OK</button>
+</div>
+
+<script>
+    const validationRules = {
+        firstName: {
+            required: true,
+            pattern: /^[a-zA-Z\s]+$/,
+            message: "Nama depan hanya boleh huruf dan spasi"
+        },
+        lastName: {
+            required: true,
+            pattern: /^[a-zA-Z\s]+$/,
+            message: "Nama belakang hanya boleh huruf dan spasi"
+        },
+        userName: {
+            required: true,
+            pattern: /^[a-z0-9_]{5,30}$/,
+            message: "Gunakan huruf kecil, angka, dan underscore (5-30 karakter)"
+        },
+        email: {
+            required: true,
+            pattern: /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/,
+            message: "Format email tidak valid"
+        },
+        phoneNumber: {
+            required: true,
+            pattern: /^(\+628|08)[0-9]{8,11}$/,
+            message: "Nomor HP tidak valid (08xxx atau +628xxx)"
+        },
+        password: {
+            required: true,
+            pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/,
+            message: "Minimal 8 karakter, huruf besar, kecil, dan angka"
+        },
+        confirmPassword: {
+            required: true,
+            match: 'password',
+            message: "Kata sandi tidak sama"
+        },
+        birthDate: {
+            required: true,
+            message: "Tanggal lahir wajib diisi"
+        },
+        gender: {
+            required: true,
+            message: "Jenis kelamin wajib diisi"
+        }
+    };
+
+    function validateField(fieldId) {
+        const field = document.getElementById(fieldId);
+        const errorSpan = document.getElementById(fieldId + 'Error');
+        const rule = validationRules[fieldId];
+
+        if (!rule) return true;
+
+        let isValid = true;
+        let errorMessage = '';
+
+        if (rule.required && !field.value.trim()) {
+            isValid = false;
+            errorMessage = rule.message || 'Field ini wajib diisi';
+        }
+        else if (rule.pattern && !rule.pattern.test(field.value)) {
+            isValid = false;
+            errorMessage = rule.message;
+        }
+        else if (rule.match) {
+            const matchField = document.getElementById(rule.match);
+            if (field.value !== matchField.value) {
+                isValid = false;
+                errorMessage = rule.message;
+            }
+        }
+
+        if (isValid) {
+            field.classList.remove('invalid');
+            field.classList.add('valid');
+            errorSpan.textContent = '';
+        } else {
+            field.classList.remove('valid');
+            field.classList.add('invalid');
+            errorSpan.textContent = errorMessage;
+        }
+
+        return isValid;
+    }
+
+    function checkPasswordStrength(password) {
+        const strengthSpan = document.getElementById('passwordStrength');
+
+        if (!password) {
+            strengthSpan.textContent = '';
+            return;
+        }
+
+        let strength = 0;
+        if (password.length >= 8) strength++;
+        if (/[a-z]/.test(password)) strength++;
+        if (/[A-Z]/.test(password)) strength++;
+        if (/\d/.test(password)) strength++;
+        if (/[^a-zA-Z0-9]/.test(password)) strength++;
+
+        if (strength <= 2) {
+            strengthSpan.textContent = 'Lemah';
+            strengthSpan.className = 'password-strength strength-weak';
+        } else if (strength <= 3) {
+            strengthSpan.textContent = '⚡ Sedang';
+            strengthSpan.className = 'password-strength strength-medium';
+        } else {
+            strengthSpan.textContent = 'Kuat';
+            strengthSpan.className = 'password-strength strength-strong';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        Object.keys(validationRules).forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                field.addEventListener('blur', () => validateField(fieldId));
+                field.addEventListener('input', () => {
+                    if (field.classList.contains('invalid')) {
+                        validateField(fieldId);
+                    }
+                });
+            }
+        });
+
+        document.getElementById('password').addEventListener('input', function() {
+            checkPasswordStrength(this.value);
+        });
+
+        document.getElementById('confirmPassword').addEventListener('input', function() {
+            validateField('confirmPassword');
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            let isFormValid = true;
+
+            Object.keys(validationRules).forEach(fieldId => {
+                if (!validateField(fieldId)) {
+                    isFormValid = false;
+                }
+            });
+
+            const terms = document.getElementById('terms');
+            if (!terms.checked) {
+                showPopup('Perhatian', 'Anda harus menyetujui Syarat & Kebijakan Privasi');
+                isFormValid = false;
+            }
+
+            if (isFormValid) {
+                const submitBtn = document.getElementById('submitBtn');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Mendaftar...';
+
+                this.submit();
+            } else {
+                const firstError = document.querySelector('.invalid');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstError.focus();
+                }
+            }
+        });
+    });
+
+    function showPopup(title, text) {
+        document.getElementById("popupTitle").innerText = title;
+        document.getElementById("popupText").innerText = text;
+        document.getElementById("popupMessage").style.display = "block";
+        document.getElementById("overlay").style.display = "block";
+    }
+
+    function closePopup() {
+        document.getElementById("popupMessage").style.display = "none";
+        document.getElementById("overlay").style.display = "none";
+    }
+
+    @if (TempData["Success"] != null)
+    {
+            <text>
+            document.addEventListener('DOMContentLoaded', () => {
+                showPopup("Berhasil", "@TempData["Success"]");
+                setTimeout(() => {
+                    window.location.href = '@Url.Action("Login", "Account")';
+                }, 2000);
+            });
+            </text>
+    }
+    else if (TempData["DebugErrors"] != null)
+    {
+            <text>
+            document.addEventListener('DOMContentLoaded', () => {
+                showPopup("Validasi Gagal", "@Html.Raw(TempData["DebugErrors"])");
+            });
+            </text>
+    }
+</script>

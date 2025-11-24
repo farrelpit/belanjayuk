@@ -1,0 +1,623 @@
+﻿@model BelanjaYuk.Frontend.Models.SellerRegisterViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Daftar Sebagai Penjual - BelanjaYuk";
+}
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .register-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            text-align: center;
+            color: white;
+        }
+
+            .card-header h1 {
+                font-size: 1.75rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .card-header p {
+                opacity: 0.9;
+                font-size: 0.95rem;
+            }
+
+        .card-body {
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #1a202c;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .required {
+            color: #ef4444;
+            margin-left: 0.25rem;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+            .form-input:focus, .form-textarea:focus {
+                outline: none;
+                border-color: #667eea;
+                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            }
+
+            .form-input.error, .form-textarea.error {
+                border-color: #ef4444;
+            }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+
+            .char-counter.warning {
+                color: #f59e0b;
+            }
+
+            .char-counter.error {
+                color: #ef4444;
+            }
+
+        .help-text {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+
+        .error-message {
+            font-size: 0.85rem;
+            color: #ef4444;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+            .error-message.show {
+                display: block;
+            }
+
+        .url-preview {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: #f1f5f9;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .url-preview-label {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .url-preview-value {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .checkbox-input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-top: 0.125rem;
+        }
+
+        .checkbox-label {
+            font-size: 0.9rem;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+            .checkbox-label a {
+                color: #667eea;
+                text-decoration: none;
+                font-weight: 600;
+            }
+
+                .checkbox-label a:hover {
+                    text-decoration: underline;
+                }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .btn-submit:hover:not(:disabled) {
+                background: #5568d3;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            }
+
+            .btn-submit:disabled {
+                background: #94a3b8;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+            .btn-submit.loading {
+                position: relative;
+                color: transparent;
+            }
+
+                .btn-submit.loading::after {
+                    content: '';
+                    position: absolute;
+                    width: 20px;
+                    height: 20px;
+                    top: 50%;
+                    left: 50%;
+                    margin: -10px 0 0 -10px;
+                    border: 3px solid transparent;
+                    border-top-color: white;
+                    border-radius: 50%;
+                    animation: spin 0.8s linear infinite;
+                }
+
+        @@keyframes spin {
+            to
+
+        {
+            transform: rotate(360deg);
+        }
+
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+            .back-link a {
+                color: white;
+                text-decoration: none;
+                font-weight: 600;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.5rem 1rem;
+                background: rgba(255,255,255,0.1);
+                border-radius: 8px;
+                transition: all 0.2s;
+            }
+
+                .back-link a:hover {
+                    background: rgba(255,255,255,0.2);
+                }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: none;
+            max-width: 400px;
+        }
+
+            .toast.show {
+                display: block;
+                animation: slideIn 0.3s ease-out;
+            }
+
+            .toast.success {
+                border-left: 4px solid #10b981;
+            }
+
+            .toast.error {
+                border-left: 4px solid #ef4444;
+            }
+
+        @@keyframes slideIn {
+            from
+
+        {
+            transform: translateX(400px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        }
+
+        @@media (max-width: 640px) {
+            body
+
+        {
+            padding: 1rem;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="register-card">
+            <div class="card-header">
+                <h1>Daftar Sebagai Penjual</h1>
+                <p>Buka toko Anda dan jangkau jutaan pembeli di BelanjaYuk</p>
+            </div>
+
+            <div class="card-body">
+                <form id="registerForm">
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            Nama Toko <span class="required">*</span>
+                        </label>
+                        <input type="text"
+                               id="storeName"
+                               class="form-input"
+                               placeholder="Contoh: Toko Maju Jaya"
+                               maxlength="40"
+                               required />
+                        <div class="error-message" id="storeNameError"></div>
+                        <div class="url-preview">
+                            <span class="url-preview-label">URL Toko:</span>
+                            <span class="url-preview-value" id="storeUrlPreview">-</span>
+                        </div>
+                    </div>
+
+                    
+                    <div class="form-group">
+                        <label class="form-label">Nomor HP Toko (Opsional)</label>
+                        <input type="tel"
+                               id="phoneNumber"
+                               class="form-input"
+                               placeholder="08xxxxxxxxxx atau +628xxxxxxxxxx"
+                               maxlength="15" />
+                        <div class="help-text">Format: 08xxxxxxxxxx atau +628xxxxxxxxxx (10-13 digit)</div>
+                        <div class="error-message" id="phoneError"></div>
+                    </div>
+
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            Deskripsi / Detail Profil <span class="required">*</span>
+                        </label>
+                        <textarea id="sellerDesc"
+                                  class="form-textarea"
+                                  placeholder="Ceritakan tentang toko Anda, produk, jam operasional, dsb."
+                                  maxlength="2000"
+                                  required></textarea>
+                        <div class="char-counter" id="descCounter">0/2000 karakter</div>
+                        <div class="error-message" id="descError"></div>
+                    </div>
+
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            Alamat Lengkap <span class="required">*</span>
+                        </label>
+                        <textarea id="address"
+                                  class="form-textarea"
+                                  placeholder="Jalan, Kecamatan, Kota, Provinsi, Kode Pos"
+                                  required></textarea>
+                        <div class="error-message" id="addressError"></div>
+                    </div>
+
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="isAgree" class="checkbox-input" />
+                        <label for="isAgree" class="checkbox-label">
+                            Saya menyetujui <a href="#" target="_blank">Syarat & Ketentuan</a> serta
+                            <a href="#" target="_blank">Kebijakan Privasi</a> BelanjaYuk Seller
+                        </label>
+                    </div>
+
+                    
+                    <button type="submit" id="btnSubmit" class="btn-submit" disabled>
+                        Buat Toko Penjual
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="back-link">
+            <a href="@Url.Action("Index", "Home")">
+                ← Kembali ke Beranda
+            </a>
+        </div>
+    </div>
+
+    
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const form = document.getElementById('registerForm');
+        const storeNameInput = document.getElementById('storeName');
+        const phoneInput = document.getElementById('phoneNumber');
+        const descInput = document.getElementById('sellerDesc');
+        const addressInput = document.getElementById('address');
+        const agreeCheckbox = document.getElementById('isAgree');
+        const submitBtn = document.getElementById('btnSubmit');
+        const storeUrlPreview = document.getElementById('storeUrlPreview');
+        const descCounter = document.getElementById('descCounter');
+
+                storeNameInput.addEventListener('input', function() {
+            const storeName = this.value.trim();
+            const storeUrl = storeName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9\-]/g, '');
+            storeUrlPreview.textContent = storeUrl || '-';
+            validateStoreName();
+            checkFormValidity();
+        });
+
+                function validateStoreName() {
+            const value = storeNameInput.value.trim();
+            const error = document.getElementById('storeNameError');
+            const regex = /^[a-zA-Z0-9\s\-]{3,40}$/;
+
+            if (value.length === 0) {
+                error.textContent = '';
+                error.classList.remove('show');
+                storeNameInput.classList.remove('error');
+                return false;
+            }
+
+            if (value.length < 3) {
+                error.textContent = 'Nama toko minimal 3 karakter';
+                error.classList.add('show');
+                storeNameInput.classList.add('error');
+                return false;
+            }
+
+            if (!regex.test(value)) {
+                error.textContent = 'Hanya boleh huruf, angka, spasi, dan tanda hubung (-)';
+                error.classList.add('show');
+                storeNameInput.classList.add('error');
+                return false;
+            }
+
+            error.classList.remove('show');
+            storeNameInput.classList.remove('error');
+            return true;
+        }
+
+                phoneInput.addEventListener('input', function() {
+            validatePhone();
+            checkFormValidity();
+        });
+
+        function validatePhone() {
+            const value = phoneInput.value.trim();
+            const error = document.getElementById('phoneError');
+
+            if (value.length === 0) {
+                error.classList.remove('show');
+                phoneInput.classList.remove('error');
+                return true;             }
+
+            const regex = /^(\+628|08)[0-9]{8,11}$/;
+            if (!regex.test(value)) {
+                error.textContent = 'Format nomor HP tidak valid';
+                error.classList.add('show');
+                phoneInput.classList.add('error');
+                return false;
+            }
+
+            error.classList.remove('show');
+            phoneInput.classList.remove('error');
+            return true;
+        }
+
+                descInput.addEventListener('input', function() {
+            const length = this.value.length;
+            descCounter.textContent = `${length}/2000 karakter`;
+
+            if (length < 30) {
+                descCounter.classList.add('warning');
+                descCounter.classList.remove('error');
+            } else if (length > 1900) {
+                descCounter.classList.add('error');
+                descCounter.classList.remove('warning');
+            } else {
+                descCounter.classList.remove('warning', 'error');
+            }
+
+            validateDescription();
+            checkFormValidity();
+        });
+
+        function validateDescription() {
+            const value = descInput.value.trim();
+            const error = document.getElementById('descError');
+
+            if (value.length === 0) {
+                error.classList.remove('show');
+                descInput.classList.remove('error');
+                return false;
+            }
+
+            if (value.length < 30) {
+                error.textContent = 'Deskripsi minimal 30 karakter';
+                error.classList.add('show');
+                descInput.classList.add('error');
+                return false;
+            }
+
+            error.classList.remove('show');
+            descInput.classList.remove('error');
+            return true;
+        }
+
+                addressInput.addEventListener('input', function() {
+            validateAddress();
+            checkFormValidity();
+        });
+
+        function validateAddress() {
+            const value = addressInput.value.trim();
+            const error = document.getElementById('addressError');
+
+            if (value.length === 0) {
+                error.classList.remove('show');
+                addressInput.classList.remove('error');
+                return false;
+            }
+
+            if (value.length < 10) {
+                error.textContent = 'Alamat minimal 10 karakter';
+                error.classList.add('show');
+                addressInput.classList.add('error');
+                return false;
+            }
+
+            error.classList.remove('show');
+            addressInput.classList.remove('error');
+            return true;
+        }
+
+                agreeCheckbox.addEventListener('change', checkFormValidity);
+
+        function checkFormValidity() {
+            const isValid =
+                validateStoreName() &&
+                validatePhone() &&
+                validateDescription() &&
+                validateAddress() &&
+                agreeCheckbox.checked;
+
+            submitBtn.disabled = !isValid;
+        }
+
+                form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (submitBtn.disabled) return;
+
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+
+            const formData = {
+                storeName: storeNameInput.value.trim(),
+                phoneNumber: phoneInput.value.trim() || null,
+                sellerDesc: descInput.value.trim(),
+                address: addressInput.value.trim(),
+                isAgree: agreeCheckbox.checked
+            };
+
+            try {
+                const response = await fetch('@Url.Action("Register", "Seller")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                                        const result = await response.json();
+
+                if (result.success) {
+                    showToast(result.message, 'success');
+                    setTimeout(() => {
+                        window.location.href = result.redirectUrl;
+                    }, 2000);
+                } else {
+                    showToast(result.message, 'error');
+                    submitBtn.classList.remove('loading');
+                    submitBtn.disabled = false;
+                }
+            } catch (error) {
+                showToast('Terjadi kesalahan. Silakan coba lagi.', 'error');
+                submitBtn.classList.remove('loading');
+                submitBtn.disabled = false;
+            }
+        });
+
+                function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+    </script>
+</body>
+</html>

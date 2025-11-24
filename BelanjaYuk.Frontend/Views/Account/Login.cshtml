@@ -1,0 +1,233 @@
+﻿@model BelanjaYuk.Frontend.Models.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Masuk ke BelanjaYuk";
+}
+
+<style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background: #f5f7fb;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+    }
+
+    .login-wrapper {
+        display: flex;
+        background: #fff;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        max-width: 920px;
+        width: 100%;
+    }
+
+    .login-left {
+        background: #f0f6ff;
+        flex: 1;
+        padding: 48px 32px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+
+        .login-left h3 {
+            margin-top: 20px;
+            font-size: 20px;
+            color: #1e3a8a;
+        }
+
+        .login-left p {
+            color: #4b5563;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+    .feature-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+    }
+
+        .feature-tags span {
+            background: #e0e7ff;
+            color: #1e3a8a;
+            border-radius: 12px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+    .login-right {
+        flex: 1;
+        padding: 48px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+        .login-right h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .login-right p {
+            color: #6b7280;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+
+    form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    label {
+        font-size: 14px;
+        font-weight: 500;
+        color: #374151;
+        margin-bottom: 4px;
+    }
+
+    input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+        input:focus {
+            border-color: #2563eb;
+        }
+
+    .password-wrapper {
+        position: relative;
+    }
+
+        .password-wrapper button {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+    .checkbox-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 13px;
+    }
+
+        .checkbox-row label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .checkbox-row a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+    button[type="submit"] {
+        background: #2563eb;
+        color: #fff;
+        border: none;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+        button[type="submit"]:hover {
+            background: #1e40af;
+        }
+
+    .footer {
+        text-align: center;
+        font-size: 14px;
+        margin-top: 16px;
+    }
+
+        .footer a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+    .text-error {
+        color: #dc2626;
+        font-size: 13px;
+    }
+</style>
+
+<div class="login-wrapper">
+    <div class="login-left">
+        <img src="~/images/illustration.png" alt="BelanjaYuk" width="200" />
+        <h3>BelanjaYuk – Lebih fun, lebih cepat</h3>
+        <p>UI segar dengan warna biru cerah, nyaman dilihat, dan fokus pada kemudahan.</p>
+        <div class="feature-tags">
+            <span>Gratis ongkir</span>
+            <span>Bayar COD</span>
+            <span>Promo harian</span>
+            <span>Pengiriman cepat</span>
+        </div>
+    </div>
+
+    <div class="login-right">
+        <h2>Hai, selamat datang kembali 👋</h2>
+        <p>Masuk pakai email atau no. HP yang terdaftar.</p>
+
+        <form asp-action="Login" method="post">
+            <div>
+                <label>Email / No. HP</label>
+                <input asp-for="Email" placeholder="contoh@mail.com / 0812xxxx" />
+                <span asp-validation-for="Email" class="text-error"></span>
+            </div>
+
+            <div>
+                <label>Kata Sandi</label>
+                <div class="password-wrapper">
+                    <input asp-for="Password" type="password" id="passwordField" placeholder="••••••••" />
+                    <button type="button" onclick="togglePassword()">👁</button>
+                </div>
+                <span asp-validation-for="Password" class="text-error"></span>
+            </div>
+
+            <div class="checkbox-row">
+                <label><input type="checkbox" id="rememberMe" /> Ingat saya</label>
+                <a href="#">Lupa kata sandi?</a>
+            </div>
+
+            <button type="submit">Masuk</button>
+
+            <div class="footer">
+                Belum punya akun? <a asp-action="Register" asp-controller="Account">Daftar sekarang</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function togglePassword() {
+        const field = document.getElementById("passwordField");
+        field.type = field.type === "password" ? "text" : "password";
+    }
+</script>

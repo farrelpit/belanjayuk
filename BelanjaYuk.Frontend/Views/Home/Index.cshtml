@@ -1,0 +1,782 @@
+﻿@model BelanjaYuk.Frontend.Models.DashboardViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "BelanjaYuk - Beranda";
+}
+@functions {
+    string GetImageUrl(string imageUrl)
+    {
+        if (string.IsNullOrEmpty(imageUrl))
+            return "/images/default-product.jpg";
+
+        if (imageUrl.StartsWith("http://") || imageUrl.StartsWith("https://"))
+            return imageUrl;
+
+        return $"https://localhost:7169{imageUrl}";
+    }
+}
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            color: #1a202c;
+        }
+
+        .header {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: #2563eb;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+            .search-input:focus {
+                outline: none;
+                border-color: #2563eb;
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            }
+
+        .btn-search {
+            padding: 0.75rem 1.5rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .btn-search:hover {
+                background: #1d4ed8;
+                transform: translateY(-1px);
+            }
+
+            .btn-search:disabled {
+                background: #94a3b8;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #475569;
+            transition: color 0.2s;
+        }
+
+            .btn-icon:hover {
+                color: #2563eb;
+            }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+            .user-menu:hover {
+                background: #e2e8f0;
+            }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: #2563eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .promo-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            border-radius: 16px;
+            color: white;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .promo-content h2 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .promo-content p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .user-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            min-width: 280px;
+        }
+
+        .user-card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .user-card-avatar {
+            width: 48px;
+            height: 48px;
+            background: #2563eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .user-card-info h3 {
+            font-size: 1rem;
+            color: #1a202c;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-card-info p {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .user-card-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-outline {
+            flex: 1;
+            padding: 0.625rem 1rem;
+            border: 2px solid #e2e8f0;
+            background: white;
+            color: #475569;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .btn-outline:hover {
+                border-color: #2563eb;
+                color: #2563eb;
+                background: #eff6ff;
+            }
+
+        .category-tabs {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .category-tab {
+            padding: 0.625rem 1.25rem;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: #475569;
+        }
+
+            .category-tab:hover {
+                border-color: #cbd5e1;
+                background: #f8fafc;
+            }
+
+            .category-tab.active {
+                background: #2563eb;
+                border-color: #2563eb;
+                color: white;
+            }
+
+        .section-header {
+            margin-bottom: 1.5rem;
+        }
+
+            .section-header h2 {
+                font-size: 1.5rem;
+                color: #1a202c;
+                margin-bottom: 0.25rem;
+            }
+
+            .section-header p {
+                color: #64748b;
+                font-size: 0.95rem;
+            }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+            .product-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #f1f5f9;
+        }
+
+        .product-info {
+            padding: 1rem;
+        }
+
+        .product-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1a202c;
+            margin-bottom: 0.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .stars {
+            color: #fbbf24;
+            display: flex;
+            gap: 2px;
+        }
+
+        .rating-text {
+            color: #64748b;
+        }
+
+        .product-price {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .original-price {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            text-decoration: line-through;
+        }
+
+        .btn-add-cart {
+            width: 100%;
+            padding: 0.75rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .btn-add-cart:hover {
+                background: #1d4ed8;
+            }
+
+            .btn-add-cart:active {
+                transform: scale(0.98);
+            }
+
+        .alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+            max-width: 400px;
+        }
+
+        .alert-success {
+            border-left: 4px solid #10b981;
+        }
+
+        .alert-error {
+            border-left: 4px solid #ef4444;
+        }
+
+        @@keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #64748b;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @@keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #64748b;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        @@media (max-width: 768px) {
+            .header-container {
+                flex-wrap: wrap;
+            }
+
+            .search-container {
+                order: 3;
+                flex-basis: 100%;
+            }
+
+            .promo-banner {
+                flex-direction: column;
+                text-align: center;
+                gap: 1.5rem;
+            }
+
+            .user-card {
+                width: 100%;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <header class="header">
+        <div class="header-container">
+            <a href="@Url.Action("Index", "Home")" class="logo">
+                <div class="logo-icon">🛒</div>
+                <span>BelanjaYuk</span>
+            </a>
+
+            <div class="search-container">
+                <form method="get" action="@Url.Action("Index", "Home")" class="search-form">
+                    <input type="hidden" name="category" value="@Model.SelectedCategory" />
+                    <input type="text"
+                           name="search"
+                           class="search-input"
+                           placeholder="Cari barang apa? (misal: sepatu, headset, kopi)"
+                           value="@Model.SearchQuery"
+                           id="searchInput" />
+                    <button type="submit" class="btn-search" id="btnSearch">Cari</button>
+                </form>
+            </div>
+
+            <div class="header-actions">
+                @if (Model.SellerStatus == null)
+                {
+                    
+                    <a href="@Url.Action("Register", "Seller")" class="btn-icon" title="Daftar Penjual" style="text-decoration: none;">
+                        Daftar Penjual
+                    </a>
+                }
+                else
+                {
+                    
+                    <a href="@Url.Action("Dashboard", "Seller")" class="btn-icon" title="@Model.SellerStatus.StoreName" style="text-decoration: none; font-weight: 600;">
+                        @Model.SellerStatus.StoreName
+                    </a>
+                }
+                <div class="user-menu" onclick="toggleUserMenu()">
+                    <div class="user-avatar">@Model.CurrentUser.UserName?.Substring(0, 1).ToUpper()</div>
+                    <span>@Model.CurrentUser.UserName</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    
+    <main class="main-container">
+        
+        <div class="promo-banner">
+            <div class="promo-content">
+                <h2>🔥 Promo awal bulan</h2>
+                <p>Belanja jadi mudah, cepat, dan hemat</p>
+                <p style="font-size: 0.9rem; margin-top: 0.5rem;">Nikmati pengiriman cepat dan banyak pilihan produk favorit</p>
+            </div>
+
+            <div class="user-card">
+                <div class="user-card-header">
+                    <div class="user-card-avatar">@Model.CurrentUser.UserName?.Substring(0, 2).ToUpper()</div>
+                    <div class="user-card-info">
+                        <h3>Halo, @Model.CurrentUser.UserName! 👋</h3>
+                        <p>@Model.CurrentUser.Email</p>
+                    </div>
+                </div>
+                <div class="user-card-actions">
+                    <button class="btn-outline" onclick="location.href='#'">Profil</button>
+                    <button class="btn-outline" onclick="location.href='@Url.Action("Index", "Cart")'">
+                        🛒 Keranjang <span id="cartBadge" style="..."></span>
+                    </button>
+                    <button class="btn-outline" onclick="location.href='@Url.Action("Index", "History")'">Lihat Pesanan</button>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="category-tabs">
+            <a href="@Url.Action("Index", "Home", new { category = "all", search = Model.SearchQuery })"
+               class="category-tab @(Model.SelectedCategory == "all" ? "active" : "")">
+                Semua
+            </a>
+            @foreach (var cat in Model.Categories)
+            {
+                <a href="@Url.Action("Index", "Home", new { category = cat.IdCategory, search = Model.SearchQuery })"
+                   class="category-tab @(Model.SelectedCategory == cat.IdCategory ? "active" : "")">
+                    @cat.CategoryName
+                </a>
+            }
+        </div>
+
+        
+        <div class="section-header">
+            <h2>Barang Rekomendasi</h2>
+            <p>
+                @if (!string.IsNullOrEmpty(Model.SearchQuery))
+                {
+                    <text>Hasil pencarian untuk "@Model.SearchQuery" • </text>
+                }
+                @if (Model.SelectedCategory != "all")
+                {
+                    var categoryName = Model.Categories.FirstOrDefault(c => c.IdCategory == Model.SelectedCategory)?.CategoryName;
+                    <text>@categoryName • </text>
+                }
+                <text>default barang</text>
+            </p>
+        </div>
+
+        @if (Model.Products == null || !Model.Products.Any())
+        {
+            <div class="empty-state">
+                <div class="empty-state-icon">📦</div>
+                <h3>Produk tidak ditemukan</h3>
+                <p>Coba kata kunci lain atau ubah filter kategori</p>
+            </div>
+        }
+        else
+        {
+            <div class="products-grid">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="product-card">
+                        <img src="@GetImageUrl(product.FirstImage)" alt="@product.ProductName" class="product-image"
+                             onerror="this.src='/images/default-product.jpg'" />
+                        <div class="product-info">
+                            <h3 class="product-name" title="@product.ProductName">@product.ProductName</h3>
+
+                            @* Rating Total Terjual *@
+                            <div class="product-rating">
+                                @if (product.ReviewCount > 0)
+                                {
+                                    @* Produk yang sudah punya rating *@
+                                    <div class="stars">
+                                        @for (int i = 0; i < 5; i++)
+                                        {
+                                            <span>@(i < Math.Floor(product.Rating) ? "★" : "☆")</span>
+                                        }
+                                    </div>
+                                    <span class="rating-text">
+                                        @product.Rating.ToString("0.0") • Terjual @product.TotalSold
+                                    </span>
+                                }
+                                else
+                                {
+                                    @* Produk belum ada rating *@
+                                    <div class="stars">
+                                        @for (int i = 0; i < 5; i++)
+                                        {
+                                            <span style="color: #ccc;">☆</span>
+                                        }
+                                    </div>
+                                    <span class="rating-text" style="color: #999;">
+                                        @if (product.TotalSold > 0)
+                                        {
+                                            @:Terjual @product.TotalSold
+                                        }
+                                        else
+                                        {
+                                            @:Belum ada penjualan
+                                        }
+                                    </span>
+                                }
+                            </div>
+
+                            <div class="product-price">
+                                <div>
+                                    <div class="price">Rp @product.FinalPrice.ToString("N0")</div>
+                                    @if (product.Discount.HasValue && product.Discount > 0)
+                                    {
+                                        <div class="original-price">Rp @product.Price?.ToString("N0")</div>
+                                    }
+                                </div>
+                            </div>
+                            <button class="btn-add-cart" onclick="addToCart('@product.IdProduct', '@product.ProductName')">
+                                Tambah
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </main>
+
+    
+    <div id="toastContainer"></div>
+
+    <script>
+                const searchInput = document.getElementById('searchInput');
+        const btnSearch = document.getElementById('btnSearch');
+
+        searchInput.addEventListener('input', function() {
+            const value = this.value.trim();
+            const hasInvalidChars = /<|>|\/|\{|\}/.test(value);
+            const isOnlySpaces = value === '' || /^\s+$/.test(this.value);
+
+            btnSearch.disabled = isOnlySpaces || hasInvalidChars;
+
+            if (hasInvalidChars) {
+                this.style.borderColor = '#ef4444';
+            } else {
+                this.style.borderColor = '#e2e8f0';
+            }
+        });
+
+                async function addToCart(productId, productName) {
+            try {
+                                const userResponse = await fetch('@Url.Action("GetCurrentUser", "Home")');
+                const userData = await userResponse.json();
+
+                if (!userData.success) {
+                    showToast('Anda harus login terlebih dahulu', 'error');
+                    return;
+                }
+
+                const response = await fetch('@Url.Action("AddToCart", "Home")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        idUser: userData.user.idUser,
+                        idProduct: productId,
+                        qty: 1
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast(`${productName} berhasil ditambahkan ke keranjang!`, 'success');
+                } else {
+                    showToast(result.message || 'Gagal menambahkan ke keranjang', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Terjadi kesalahan. Silakan coba lagi.', 'error');
+            }
+        }
+
+        async function loadCartCount() {
+            const response = await fetch('@Url.Action("GetCartCount", "Cart")');
+            const result = await response.json();
+            if (result.count > 0) {
+                document.getElementById('cartBadge').textContent = result.count;
+                document.getElementById('cartBadge').style.display = 'inline';
+            }
+        }
+        window.addEventListener('DOMContentLoaded', loadCartCount);
+
+
+                function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type}`;
+            toast.innerHTML = `
+                <strong>${type === 'success' ? '✓' : '✕'}</strong>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+                function toggleUserMenu() {
+                        alert('Menu: Profil, Pesanan, Logout');
+        }
+
+                @if (TempData["Success"] != null)
+        {
+                <text>showToast('@TempData["Success"]', 'success');</text>
+        }
+        @if (TempData["Error"] != null)
+        {
+                <text>showToast('@TempData["Error"]', 'error');</text>
+        }
+    </script>
+</body>
+</html>

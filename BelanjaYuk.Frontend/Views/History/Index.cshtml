@@ -1,0 +1,1026 @@
+﻿@model BelanjaYuk.Frontend.Models.HistoryViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Riwayat Pesanan";
+}
+@functions {
+    string GetImageUrl(string imageUrl)
+    {
+        if (string.IsNullOrEmpty(imageUrl))
+            return "/images/default-product.jpg";
+
+        if (imageUrl.StartsWith("http://") || imageUrl.StartsWith("https://"))
+            return imageUrl;
+
+        return $"https://localhost:7169{imageUrl}";
+    }
+}
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            color: #1a202c;
+        }
+
+        .header {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: #2563eb;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #475569;
+            transition: color 0.2s;
+            font-size: 1.25rem;
+        }
+
+            .btn-icon:hover {
+                color: #2563eb;
+            }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+            .user-menu:hover {
+                background: #e2e8f0;
+            }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: #2563eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+            .page-header h1 {
+                font-size: 2rem;
+                color: #1a202c;
+                margin-bottom: 0.5rem;
+            }
+
+            .page-header p {
+                color: #64748b;
+                font-size: 1rem;
+            }
+
+        .filter-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .filter-header {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #1a202c;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .filter-group {
+            flex: 1;
+        }
+
+        .filter-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #475569;
+            margin-bottom: 0.5rem;
+        }
+
+        .filter-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+            .filter-input:focus {
+                outline: none;
+                border-color: #2563eb;
+            }
+
+        .btn-filter {
+            padding: 0.75rem 1.5rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .btn-filter:hover {
+                background: #1d4ed8;
+            }
+
+        .btn-reset {
+            padding: 0.75rem 1.5rem;
+            background: #f1f5f9;
+            color: #475569;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .btn-reset:hover {
+                background: #e2e8f0;
+            }
+
+        .transaction-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .transaction-header {
+            background: #f8fafc;
+            padding: 1rem 1.5rem;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .transaction-info {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .transaction-id {
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+            .transaction-id strong {
+                color: #1a202c;
+            }
+
+        .transaction-date {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .transaction-status {
+            padding: 0.375rem 0.75rem;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .transaction-body {
+            padding: 1.5rem;
+        }
+
+        .product-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+            .product-item:last-child {
+                border-bottom: none;
+            }
+
+        .product-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #f1f5f9;
+        }
+
+        .product-details {
+            flex: 1;
+        }
+
+        .product-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1a202c;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-price-info {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-price {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .product-qty {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .product-subtotal {
+            font-size: 0.9rem;
+            color: #475569;
+        }
+
+        .rating-section {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .rating-display {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stars {
+            display: flex;
+            gap: 2px;
+            font-size: 1.2rem;
+        }
+
+        .star {
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+            .star.active {
+                color: #fbbf24;
+            }
+
+            .star:hover,
+            .star:hover ~ .star {
+                color: #fbbf24;
+            }
+
+        .rating-comment {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            margin-bottom: 0.75rem;
+        }
+
+            .rating-comment:focus {
+                outline: none;
+                border-color: #2563eb;
+            }
+
+        .rating-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-submit-rating {
+            padding: 0.625rem 1.25rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+            .btn-submit-rating:hover {
+                background: #1d4ed8;
+            }
+
+            .btn-submit-rating:disabled {
+                background: #cbd5e1;
+                cursor: not-allowed;
+            }
+
+        .btn-delete-rating {
+            padding: 0.625rem 1.25rem;
+            background: #fee2e2;
+            color: #991b1b;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+            .btn-delete-rating:hover {
+                background: #fecaca;
+            }
+
+        .btn-buy-again {
+            padding: 0.625rem 1.25rem;
+            background: #f1f5f9;
+            color: #475569;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+            .btn-buy-again:hover {
+                background: #e2e8f0;
+            }
+
+        .rating-info {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 0.75rem;
+        }
+
+        .existing-rating {
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .existing-comment {
+            margin-top: 0.5rem;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: #475569;
+            font-style: italic;
+        }
+
+        .transaction-footer {
+            padding: 1rem 1.5rem;
+            background: #f8fafc;
+            border-top: 2px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .payment-info {
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+            .payment-info strong {
+                color: #1a202c;
+            }
+
+        .total-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            color: #1a202c;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: #64748b;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-shop {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: #2563eb;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+            .btn-shop:hover {
+                background: #1d4ed8;
+            }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s ease-out;
+            min-width: 300px;
+        }
+
+        .toast-success {
+            border-left: 4px solid #10b981;
+        }
+
+        .toast-error {
+            border-left: 4px solid #ef4444;
+        }
+
+        @@keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+            .loading-overlay.active {
+                display: flex;
+            }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f4f6;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @@keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .filter-form {
+                flex-direction: column;
+            }
+
+            .product-item {
+                flex-direction: column;
+            }
+
+            .product-image {
+                width: 100%;
+                height: 150px;
+            }
+
+            .transaction-header {
+                flex-direction: column;
+                align-items: start;
+                gap: 0.75rem;
+            }
+
+            .transaction-footer {
+                flex-direction: column;
+                align-items: start;
+                gap: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="@Url.Action("Index", "Home")" class="logo">
+                <div class="logo-icon">🛒</div>
+                <span>BelanjaYuk</span>
+            </a>
+
+            <div class="header-actions">
+                <button class="btn-icon" onclick="location.href='@Url.Action("Index", "Home")'" title="Beranda">🏠</button>
+                <button class="btn-icon" onclick="location.href='@Url.Action("Index", "Cart")'" title="Keranjang">🛒</button>
+                <button class="btn-icon" onclick="location.href='@Url.Action("Index", "History")'" title="Pesanan">📦</button>
+                <div class="user-menu">
+                    <div class="user-avatar">
+                        @(string.IsNullOrEmpty(Model.CurrentUser.UserName) ? "U" : Model.CurrentUser.UserName.Substring(0, 1).ToUpper())
+                    </div>
+                    <span>@Model.CurrentUser.UserName</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    
+    <main class="main-container">
+        
+        <div class="page-header">
+            <h1>📦 Riwayat Pesanan</h1>
+            <p>Lihat pesanan yang sudah selesai dan berikan ulasan produk</p>
+        </div>
+
+        
+        <div class="filter-section">
+            <div class="filter-header">🔍 Filter Berdasarkan Tanggal</div>
+            <form method="get" action="@Url.Action("Index", "History")" class="filter-form" id="filterForm">
+                <div class="filter-group">
+                    <label class="filter-label">Dari Tanggal</label>
+                    <input type="date" name="from" class="filter-input" value="@Model.FilterFrom?.ToString("yyyy-MM-dd")" id="dateFrom" />
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Sampai Tanggal</label>
+                    <input type="date" name="to" class="filter-input" value="@Model.FilterTo?.ToString("yyyy-MM-dd")" id="dateTo" />
+                </div>
+                <button type="submit" class="btn-filter">Terapkan</button>
+                <button type="button" class="btn-reset" onclick="resetFilter()">Reset</button>
+            </form>
+        </div>
+
+        
+        @if (!Model.HasTransactions)
+        {
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <h3>Belum Ada Riwayat Pesanan</h3>
+                <p>Pesanan yang sudah selesai akan muncul di sini</p>
+                <a href="@Url.Action("Index", "Home")" class="btn-shop">Mulai Belanja</a>
+            </div>
+        }
+        else
+        {
+            foreach (var transaction in Model.Transactions)
+            {
+                <div class="transaction-card">
+                    
+                    <div class="transaction-header">
+                        <div class="transaction-info">
+                            <div class="transaction-id">
+                                <strong>ID:</strong>
+                                @(string.IsNullOrEmpty(transaction.IdBuyerTransaction) || transaction.IdBuyerTransaction.Length < 8
+                                                        ? transaction.IdBuyerTransaction
+                                                        : transaction.IdBuyerTransaction.Substring(0, 8) + "...")
+                            </div>
+                            <div class="transaction-date">
+                                📅 @transaction.TransactionDate • ⏰ @transaction.TransactionTime
+                            </div>
+                        </div>
+                        <div class="transaction-status">✓ Selesai</div>
+                    </div>
+
+                    
+                    <div class="transaction-body">
+                        @foreach (var detail in transaction.TransactionDetails)
+                        {
+                            <div class="product-item">
+                                <img src="@GetImageUrl(detail.Product.FirstImage)" alt="@detail.Product.ProductName" class="product-image"
+                                     onerror="this.src='/images/default-product.jpg'" />
+
+                                <div class="product-details">
+                                    <h3 class="product-name">@detail.Product.ProductName</h3>
+                                    <div class="product-price-info">
+                                        <span class="product-price">Rp @detail.PriceAfterDiscount.ToString("N0")</span>
+                                        <span class="product-qty">x @detail.Qty</span>
+                                        <span class="product-subtotal">= Rp @detail.Subtotal.ToString("N0")</span>
+                                    </div>
+
+                                    
+                                    <div class="rating-section">
+                                        @if (detail.HasRating)
+                                        {
+                                            
+                                            <div class="existing-rating">
+                                                <div class="rating-display">
+                                                    <div class="stars">
+                                                        @for (int i = 1; i <= 5; i++)
+                                                        {
+                                                            <span class="star @(i <= detail.Rating ? "active" : "")">★</span>
+                                                        }
+                                                    </div>
+                                                    <span style="font-size: 0.9rem; color: #64748b;">(@detail.Rating / 5)</span>
+                                                </div>
+                                                @if (detail.HasComment)
+                                                {
+                                                    <div class="existing-comment">
+                                                        "@detail.RatingComment"
+                                                    </div>
+                                                }
+                                                <div class="rating-actions" style="margin-top: 0.75rem;">
+                                                    <button class="btn-delete-rating" onclick="deleteRating('@detail.IdBuyerTransactionDetail')">
+                                                        🗑️ Hapus Ulasan
+                                                    </button>
+                                                    @* <button class="btn-buy-again" onclick="buyAgain('@detail.IdProduct')">
+                                                        🔄 Beli Lagi
+                                                    </button> *@
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            
+                                            <div class="rating-info">Bagaimana produk ini? Berikan rating dan ulasan Anda</div>
+                                            <div class="rating-display">
+                                                <div class="stars" id="stars-@detail.IdBuyerTransactionDetail">
+                                                    @for (int i = 1; i <= 5; i++)
+                                                    {
+                                                        <span class="star" data-rating="@i" onclick="setRating('@detail.IdBuyerTransactionDetail', @i)">★</span>
+                                                    }
+                                                </div>
+                                                <span id="rating-text-@detail.IdBuyerTransactionDetail" style="font-size: 0.9rem; color: #64748b;"></span>
+                                            </div>
+                                            <textarea class="rating-comment"
+                                      id="comment-@detail.IdBuyerTransactionDetail"
+                                      placeholder="Tulis ulasan Anda (opsional, minimal 5 karakter)"></textarea>
+                                            <div class="rating-actions">
+                                                <button class="btn-submit-rating"
+                                                        id="btn-submit-@detail.IdBuyerTransactionDetail"
+                                                        onclick="submitRating('@detail.IdBuyerTransactionDetail')"
+                                                        disabled>
+                                                    ✓ Kirim Ulasan
+                                                </button>
+                                                @* <button class="btn-buy-again" onclick="buyAgain('@detail.IdProduct')">
+                                                     Beli Lagi
+                                                </button> *@
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    
+                    <div class="transaction-footer">
+                        <div class="payment-info">
+                            💳 <strong>@transaction.Payment?.PaymentName</strong> • @transaction.TotalItems item
+                        </div>
+                        <div class="total-price">
+                            Total: Rp @transaction.FinalPrice?.ToString("N0")
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </main>
+
+    
+    <div class="toast-container" id="toastContainer"></div>
+
+    
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        const selectedRatings = {};
+
+        function setRating(detailId, rating) {
+            selectedRatings[detailId] = rating;
+
+            const starsContainer = document.getElementById(`stars-${detailId}`);
+            const stars = starsContainer.querySelectorAll('.star');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+
+            document.getElementById(`rating-text-${detailId}`).textContent = `(${rating} / 5)`;
+
+            document.getElementById(`btn-submit-${detailId}`).disabled = false;
+        }
+
+        async function submitRating(detailId) {
+            const rating = selectedRatings[detailId];
+            const comment = document.getElementById(`comment-${detailId}`).value.trim();
+
+            if (!rating) {
+                showToast('Pilih rating terlebih dahulu', 'error');
+                return;
+            }
+
+            if (comment && comment.length < 5) {
+                showToast('Komentar minimal 5 karakter', 'error');
+                return;
+            }
+
+            if (comment && comment.length > 1000) {
+                showToast('Komentar maksimal 1000 karakter', 'error');
+                return;
+            }
+
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            try {
+                const response = await fetch('@Url.Action("SubmitRating", "History")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        idTransactionDetail: detailId,
+                        rating: rating,
+                        ratingComment: comment || null
+                    })
+                });
+
+                document.getElementById('loadingOverlay').classList.remove('active');
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        showToast(result.message, 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showToast(result.message || 'Gagal menyimpan rating', 'error');
+                    }
+                } else {
+                    showToast('Terjadi kesalahan pada server', 'error');
+                }
+            } catch (error) {
+                document.getElementById('loadingOverlay').classList.remove('active');
+                console.error('Error:', error);
+                showToast('Terjadi kesalahan koneksi', 'error');
+            }
+        }
+
+        async function deleteRating(detailId) {
+            if (!confirm('Apakah Anda yakin ingin menghapus ulasan ini?')) {
+                return;
+            }
+
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            try {
+                const response = await fetch('@Url.Action("DeleteRating", "History")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        idTransactionDetail: detailId
+                    })
+                });
+
+                document.getElementById('loadingOverlay').classList.remove('active');
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        showToast(result.message, 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showToast(result.message || 'Gagal menghapus ulasan', 'error');
+                    }
+                } else {
+                    showToast('Terjadi kesalahan pada server', 'error');
+                }
+            } catch (error) {
+                document.getElementById('loadingOverlay').classList.remove('active');
+                console.error('Error:', error);
+                showToast('Terjadi kesalahan koneksi', 'error');
+            }
+        }
+
+        async function buyAgain(productId) {
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            try {
+                const response = await fetch('@Url.Action("AddToCart", "Cart")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        idProduct: productId,
+                        qty: 1
+                    })
+                });
+
+                document.getElementById('loadingOverlay').classList.remove('active');
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        showToast('Produk berhasil ditambahkan ke keranjang', 'success');
+                    } else {
+                        showToast(result.message || 'Gagal menambahkan ke keranjang', 'error');
+                    }
+                } else {
+                    showToast('Terjadi kesalahan pada server', 'error');
+                }
+            } catch (error) {
+                document.getElementById('loadingOverlay').classList.remove('active');
+                console.error('Error:', error);
+                showToast('Terjadi kesalahan koneksi', 'error');
+            }
+        }
+
+        function resetFilter() {
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+            document.getElementById('filterForm').submit();
+        }
+
+        document.getElementById('filterForm')?.addEventListener('submit', function(e) {
+            const from = document.getElementById('dateFrom').value;
+            const to = document.getElementById('dateTo').value;
+
+            if ((from && !to) || (!from && to)) {
+                e.preventDefault();
+                showToast('Harap isi kedua tanggal (Dari dan Sampai)', 'error');
+                return;
+            }
+
+            if (from && to && new Date(from) > new Date(to)) {
+                e.preventDefault();
+                showToast('Tanggal "Dari" tidak boleh lebih besar dari "Sampai"', 'error');
+                return;
+            }
+        });
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <strong>${type === 'success' ? '✓' : '✕'}</strong>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        @if (TempData["Success"] != null)
+        {
+                <text>showToast('@TempData["Success"]', 'success');</text>
+        }
+        @if (TempData["Error"] != null)
+        {
+                <text>showToast('@TempData["Error"]', 'error');</text>
+        }
+
+        document.querySelectorAll('.rating-comment').forEach(textarea => {
+            textarea.addEventListener('input', function() {
+                const detailId = this.id.replace('comment-', '');
+                const length = this.value.trim().length;
+                const btn = document.getElementById(`btn-submit-${detailId}`);
+
+                if (length > 0 && length < 5) {
+                    this.style.borderColor = '#ef4444';
+                } else if (length > 1000) {
+                    this.style.borderColor = '#ef4444';
+                    showToast('Komentar maksimal 1000 karakter', 'error');
+                } else {
+                    this.style.borderColor = '#e2e8f0';
+                }
+            });
+        });
+        console.log('=== HISTORY DEBUG ===');
+        console.log('IdUser:', '@ViewBag.DebugIdUser');
+        console.log('Query:', '@ViewBag.DebugQuery');
+        console.log('Transaction Count:', @(ViewBag.DebugCount ?? 0));
+        console.log('Raw JSON:', @Html.Raw(Json.Serialize(ViewBag.DebugJson ?? "")));
+        console.log('Model Transactions:', @Html.Raw(Json.Serialize(Model.Transactions ?? new List<TransactionDto>())));
+        console.log('HasTransactions:', @(Model.HasTransactions));
+    </script>
+</body>
+</html>
